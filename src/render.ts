@@ -25,9 +25,11 @@ export async function loadPuppeteer(): Promise<PuppeteerModule> {
 }
 
 export async function createBrowser(puppeteer: PuppeteerModule): Promise<Browser> {
+  const args = ["--disable-gpu", "--disable-dev-shm-usage"];
+  if (process.platform !== "darwin") args.unshift("--no-sandbox");
   return puppeteer.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
+    args,
   });
 }
 

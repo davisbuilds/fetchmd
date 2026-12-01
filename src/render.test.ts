@@ -37,7 +37,7 @@ describe("loadPuppeteer", () => {
 });
 
 describe("createBrowser", () => {
-  it("launches with expected options", async () => {
+  it("uses the native browser sandbox on macOS and preserves other platform settings", async () => {
     const launch = vi.fn().mockResolvedValue(createMockBrowser());
     const puppeteer = { launch };
 
@@ -45,7 +45,10 @@ describe("createBrowser", () => {
 
     expect(launch).toHaveBeenCalledWith({
       headless: true,
-      args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
+      args:
+        process.platform === "darwin"
+          ? ["--disable-gpu", "--disable-dev-shm-usage"]
+          : ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
     });
   });
 });

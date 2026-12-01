@@ -63,12 +63,16 @@ pnpm check
 node dist/index.js --help
 ```
 
-Optional render mode for JS-heavy pages requires Puppeteer:
+Render mode requires Puppeteer. Puppeteer 25.19.0 provisions Chrome for Testing
+158.0.8127.88, which includes the November 2026 security fix.
 
 ```bash
-pnpm add -D puppeteer      # repo-local development
-npm install -g puppeteer   # global fetchmd install
+pnpm install --frozen-lockfile      # source checkout
+npm install -g puppeteer@25.19.0   # global fetchmd install
 ```
+
+You can select an installed, patched Chrome or Chromium with
+`PUPPETEER_EXECUTABLE_PATH=/path/to/chrome fetchmd --render https://example.com`.
 
 ## Common Commands
 
@@ -100,9 +104,10 @@ Run `fetchmd --help` for the full CLI reference.
 - Responses are capped at 5 MB with a 15-second timeout.
 - Redirect targets are revalidated through the same checks.
 
-`--render` validates the initial URL through the same SSRF checks, but a real
-browser executes page JavaScript. Sub-resource requests and browser-internal
-redirects are not intercepted. Only use `--render` with URLs you trust.
+`--render` validates the initial URL through the same SSRF checks and lets a
+browser execute page JavaScript. On macOS the browser launches with its sandbox
+enabled. Sub-resource requests and browser-internal redirects are still handled
+by the browser. Only use `--render` with URLs you trust.
 
 ## Exit Codes
 

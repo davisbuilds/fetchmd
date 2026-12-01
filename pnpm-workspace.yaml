@@ -9,3 +9,9 @@ allowBuilds:
 # For an urgent fix, list the package under minimumReleaseAgeExclude and remove
 # it once the release ages past the window.
 minimumReleaseAge: 10080
+# WHY: these exact releases select the fixed Chrome for Testing 158.0.8127.88.
+# Remove these entries after 2026-12-02 17:50:25 UTC.
+minimumReleaseAgeExclude:
+  - 'puppeteer@25.19.0'
+  - 'puppeteer-core@25.19.0'
+  - '@puppeteer/browsers@3.3.0'
