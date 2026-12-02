@@ -38,21 +38,18 @@ Fix simple, quick, or blocking issues inline when within the active task's scope
   change. The limitation is already documented in
   `docs/system/ARCHITECTURE.md`.
 
-### IPv6 SSRF ranges the private-IP check misses
-- **What**: `isPrivateIPv6` in `src/security.ts` checks `startsWith("fe80")`
-  for link-local, which covers only `fe80::/16` of `fe80::/10`. It has no case for
-  the unspecified address `::`. On 2026-11-21, `validateUrl()` accepted
-  `https://[fe90::1]/`, `https://[febf::1]/`, and `https://[::]/`. Connecting to
-  `::` reaches the local host on common stacks. Deprecated site-local
-  `fec0::/10` and NAT64 `64:ff9b::/96` (which embeds an IPv4 address) also pass.
-  On the IPv4 side, `isPrivateIPv4` does not block shared address space
-  `100.64.0.0/10`.
-- **Why it matters**: `docs/system/ARCHITECTURE.md` says link-local and IPv6
-  local ranges are blocked. The `fe80::/10` comment next to the check states the
-  intended range; the code drifted from it.
-- **Next**: match `fe8`–`feb` (e.g. `/^fe[89ab]/`), block `::` and its
-  expanded form, decide on `fec0::/10`, NAT64, and `100.64.0.0/10`, and add
-  `security.test.ts` cases for each boundary.
+### Unblocked SSRF ranges awaiting a decision
+- **What**: `validateUrl()` still accepts deprecated site-local `fec0::/10`,
+  NAT64 `64:ff9b::/96` (which embeds an IPv4 address, so a private IPv4 can
+  ride inside it), and IPv4 shared address space `100.64.0.0/10`. The
+  unspecified address `::`, `fc00::/7`, and the full `fe80::/10` link-local
+  range are blocked.
+- **Why it matters**: each can route to non-public hosts on some networks, but
+  blocking them also refuses addresses that are public elsewhere, so the choice
+  is policy rather than a bug fix.
+- **Next**: decide per range, then add the subnet to `LOCAL_IPV6` (or the IPv4
+  rules, or decode NAT64 like IPv4-mapped literals) with `security.test.ts`
+  boundary cases.
 
 ### Lazy stats computation
 - **What**: `processOne` always calls `computeStats(markdown)`, re-splitting and

@@ -1,5 +1,5 @@
 import { promises as dns } from "node:dns";
-import { isIPv4, isIPv6 } from "node:net";
+import { BlockList, isIPv4, isIPv6 } from "node:net";
 
 const BLOCKED_HOSTNAMES = new Set(["localhost"]);
 
@@ -52,12 +52,15 @@ function mappedIPv4(ip: string): string | undefined {
   return octets.join(".");
 }
 
+const LOCAL_IPV6 = new BlockList();
+LOCAL_IPV6.addAddress("::", "ipv6");
+LOCAL_IPV6.addAddress("::1", "ipv6");
+LOCAL_IPV6.addSubnet("fc00::", 7, "ipv6");
+LOCAL_IPV6.addSubnet("fe80::", 10, "ipv6");
+
 function isPrivateIPv6(ip: string): boolean {
   const normalized = ip.toLowerCase();
-  if (normalized === "::1" || normalized === "0000:0000:0000:0000:0000:0000:0000:0001") return true;
-  if (normalized.startsWith("fc") || normalized.startsWith("fd")) return true;
-  // fe80::/10 (link-local)
-  if (normalized.startsWith("fe80")) return true;
+  if (LOCAL_IPV6.check(normalized, "ipv6")) return true;
 
   const embedded = mappedIPv4(normalized);
   if (embedded && isPrivateIPv4(embedded)) return true;

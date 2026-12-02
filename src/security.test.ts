@@ -85,4 +85,35 @@ describe("validateUrl", () => {
       validateUrl("https://nonexistent.invalid", { dnsLookup: failDns }),
     ).rejects.toThrow(SecurityError);
   });
+  describe("IPv6 local ranges", () => {
+    const resolvesTo = (address: string) => async () => ({ address });
+
+    it.each([
+      "https://[fe90::1]",
+      "https://[febf::1]",
+      "https://[::]",
+      "https://[0:0:0:0:0:0:0:0]",
+    ])("rejects the literal host %s", async (raw) => {
+      await expect(validateUrl(raw)).rejects.toThrow(SecurityError);
+    });
+
+    it.each([
+      "fe90::1",
+      "febf:ffff::1",
+      "::",
+      "0:0:0:0:0:0:0:0",
+      "0000:0000:0000:0000:0000:0000:0000:0000",
+    ])("rejects a hostname that resolves to %s", async (address) => {
+      await expect(
+        validateUrl("https://rebind.example.com", { dnsLookup: resolvesTo(address) }),
+      ).rejects.toThrow(SecurityError);
+    });
+
+    it.each(["https://[fc0::1]", "https://[fe8::1]", "https://[2606:4700:4700::1111]"])(
+      "accepts the non-local literal host %s",
+      async (raw) => {
+        await expect(validateUrl(raw)).resolves.toBeInstanceOf(URL);
+      },
+    );
+  });
 });

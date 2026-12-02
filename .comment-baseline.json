@@ -8,7 +8,6 @@
     ".github/workflows/ci.yml": 1,
     ".github/workflows/release-please.yml": 4,
     ".github/workflows/zizmor.yml": 8,
-    "scripts/check_publication_hygiene.py": 4,
-    "src/security.ts": 1
+    "scripts/check_publication_hygiene.py": 4
   }
 }
