@@ -26,7 +26,7 @@ interface ResultRecord {
   title: string;
   excerpt?: string;
   markdown: string;
-  stats: Stats;
+  stats?: Stats;
   warnings: string[];
 }
 
@@ -38,6 +38,7 @@ function sourceLabel(input: InputMode): string {
 async function processOne(
   input: InputMode,
   raw: boolean,
+  needsStats: boolean,
   inputOpts: InputOptions,
 ): Promise<ResultRecord> {
   const source = sourceLabel(input);
@@ -63,7 +64,14 @@ async function processOne(
     markdown = title ? `# ${title}\n\n${converted}` : converted;
   }
 
-  return { source, title, excerpt, markdown, stats: computeStats(markdown), warnings };
+  return {
+    source,
+    title,
+    excerpt,
+    markdown,
+    stats: needsStats ? computeStats(markdown) : undefined,
+    warnings,
+  };
 }
 
 export async function run(
@@ -100,7 +108,7 @@ export async function run(
       CONCURRENCY,
       async (input) => {
         try {
-          return { ok: true, result: await processOne(input, raw, inputOpts) };
+          return { ok: true, result: await processOne(input, raw, stats || json, inputOpts) };
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           return { ok: false, source: sourceLabel(input), message };
@@ -158,20 +166,17 @@ export async function run(
   }
 
   if (stats) {
-    if (results.length === 1) {
-      stderr.write(`${formatStats(results[0].stats)}\n`);
-    } else {
-      for (const r of results) {
-        stderr.write(`${r.source}: ${formatStats(r.stats)}\n`);
+    const totals = { words: 0, tokens: 0, bytes: 0 };
+    for (const result of results) {
+      if (result.stats) {
+        const prefix = results.length > 1 ? `${result.source}: ` : "";
+        stderr.write(`${prefix}${formatStats(result.stats)}\n`);
+        totals.words += result.stats.words;
+        totals.tokens += result.stats.tokens;
+        totals.bytes += result.stats.bytes;
       }
-      const totals = results.reduce(
-        (acc, r) => ({
-          words: acc.words + r.stats.words,
-          tokens: acc.tokens + r.stats.tokens,
-          bytes: acc.bytes + r.stats.bytes,
-        }),
-        { words: 0, tokens: 0, bytes: 0 },
-      );
+    }
+    if (results.length > 1) {
       stderr.write(`total: ${formatStats(totals)}\n`);
     }
   }

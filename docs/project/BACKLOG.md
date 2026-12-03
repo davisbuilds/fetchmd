@@ -51,13 +51,6 @@ Fix simple, quick, or blocking issues inline when within the active task's scope
   rules, or decode NAT64 like IPv4-mapped literals) with `security.test.ts`
   boundary cases.
 
-### Lazy stats computation
-- **What**: `processOne` always calls `computeStats(markdown)`, re-splitting and
-  re-measuring the whole output even when neither `--stats` nor `--json` is set.
-- **Why it matters**: Minor wasted work on every plain-output run, proportional
-  to output size.
-- **Next**: Compute stats lazily only when `stats || json`. Low priority.
-
 ### Size cap on `--render` output
 - **What**: The `MAX_RESPONSE_BYTES` / `MAX_INPUT_BYTES` limits don't apply to
   `page.content()` in the render path.
