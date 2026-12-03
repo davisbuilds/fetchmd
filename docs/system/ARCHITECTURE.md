@@ -5,7 +5,7 @@
 1. Parse input modes (`url`, `--file`, or `stdin`) and flags (`--raw`, `--stats`, `--json`)
 2. For each input, resolve and load HTML (inputs are processed with bounded concurrency; output stays in input order)
 3. Extract primary article content (or skip with `--raw`)
-4. Convert HTML to markdown and compute stats
+4. Convert HTML to markdown; compute stats only for `--stats` or `--json`
 5. Output: plain markdown to stdout, or structured JSON (`--json`)
 6. Optionally write stats to stderr (`--stats`)
 
