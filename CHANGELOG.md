@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/davisbuilds/fetchmd/compare/v0.1.1...v0.1.2) (2026-12-03)
+
+
+### Performance Improvements
+
+* compute stats only when requested ([5e3428e](https://github.com/davisbuilds/fetchmd/commit/5e3428ea58acd2bf5cc2a4a20c169033eb5b43aa))
+* compute stats only when requested ([#82](https://github.com/davisbuilds/fetchmd/issues/82)) ([60f0420](https://github.com/davisbuilds/fetchmd/commit/60f042049315b31762df5108c8fab089df6f4c59))
+
 ## [0.1.1](https://github.com/davisbuilds/fetchmd/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 
