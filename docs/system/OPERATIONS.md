@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Node.js `>=22.13` (pnpm 11 requires it)
-- pnpm `>=10`
+- pnpm `11.29.1` (the integrity-qualified `packageManager` pin selects it)
 
 ## Install
 
@@ -64,6 +64,13 @@ Jobs:
 - Build/test: `pnpm build`, `pnpm test`
 
 CI uses Node.js 24.22.3 and installs pnpm via `pnpm/action-setup` (version derived from the `packageManager` field in `package.json`).
+The pnpm 11.29.1 pin includes upstream extraction, terminal-output and bundled
+dependency security fixes. Its registry artifact integrity and signature were
+verified before selection. This exact manager is selected before its normal
+seven-day observation window ends on December 17, 2026 at 19:51 UTC; the
+10,080-minute dependency quarantine and allowed-build list remain unchanged.
+See the [upstream release](https://github.com/pnpm/pnpm/releases/tag/v11.29.1).
+
 Installs use `pnpm install --frozen-lockfile`. Build/test also checks that the
 package version, release manifest, newest changelog entry, and built CLI version agree.
 The commit category job tests its validator on every run; `pnpm check` also runs

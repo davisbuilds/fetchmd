@@ -67,3 +67,16 @@ Fix simple, quick, or blocking issues inline when within the active task's scope
   benchmark contract or threshold is selected here.
 - **Next**: choose representative local HTML and network cases, measure current
   behavior, then set thresholds only where variance supports them.
+
+### Development-only esbuild Windows advisory
+
+- **What:** update the Vitest/Vite graph when it supports esbuild 0.28.1 or newer.
+- **Why or evidence:** the December 10 dependency refresh retains esbuild 0.27.7
+  through Vite 8.3.5. The registry audit reports
+  [GHSA-g7r4-m6w7-qqqr](https://github.com/advisories/GHSA-g7r4-m6w7-qqqr), a
+  Windows-only issue in esbuild's file-serving development server. The CLI
+  runtime does not depend on esbuild; this repo runs Vitest tests without an
+  esbuild served-directory endpoint.
+- **Revisit when:** an upstream compatible Vite graph includes the fix, or before
+  introducing Windows development-server usage. Avoid an unqualified override
+  across esbuild's minor-version compatibility boundary solely for this match.
