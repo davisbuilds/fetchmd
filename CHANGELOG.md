@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/davisbuilds/fetchmd/compare/v0.1.2...v0.1.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** refresh pnpm and compatible dependency graph ([8803079](https://github.com/davisbuilds/fetchmd/commit/88030793d8bc4ed99041212371c55aeb2e521aca))
+
 ## [0.1.2](https://github.com/davisbuilds/fetchmd/compare/v0.1.1...v0.1.2) (2026-12-03)
 
 
