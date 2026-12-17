@@ -63,12 +63,12 @@ pnpm check
 node dist/index.js --help
 ```
 
-Render mode requires Puppeteer. Puppeteer 25.19.0 provisions Chrome for Testing
-158.0.8127.88, which includes the November 2026 security fix.
+Render mode requires Puppeteer. Puppeteer 26.0.0 provisions Chrome for Testing
+158.0.8127.91, which includes the November 2026 security fix.
 
 ```bash
 pnpm install --frozen-lockfile      # source checkout
-npm install -g puppeteer@25.19.0   # global fetchmd install
+npm install -g puppeteer@26.0.0    # global fetchmd install
 ```
 
 You can select an installed, patched Chrome or Chromium with
