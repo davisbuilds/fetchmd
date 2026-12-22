@@ -63,7 +63,7 @@ Jobs:
 - Lint/dead-code: `pnpm lint`, `pnpm test:dead-code`, `python3 scripts/check_comments.py`
 - Build/test: `pnpm build`, `pnpm test`
 
-CI uses Node.js 24.22.3 and installs pnpm via `pnpm/action-setup` (version derived from the `packageManager` field in `package.json`).
+CI uses Node.js 24.24.0 and installs pnpm via `pnpm/action-setup` (version derived from the `packageManager` field in `package.json`).
 The pnpm 11.29.1 pin includes upstream extraction, terminal-output and bundled
 dependency security fixes. Its registry artifact integrity and signature were
 verified before selection. This exact manager is selected before its normal
