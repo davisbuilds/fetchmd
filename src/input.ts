@@ -18,9 +18,7 @@ export interface InputOptions {
 }
 
 export type InputMode =
-  | { mode: "url"; value: string }
-  | { mode: "stdin" }
-  | { mode: "file"; value: string };
+  { mode: "url"; value: string } | { mode: "stdin" } | { mode: "file"; value: string };
 
 async function readStream(stream: Readable, maxBytes: number): Promise<string> {
   const chunks: Buffer[] = [];
