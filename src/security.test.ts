@@ -50,6 +50,20 @@ describe("validateUrl", () => {
     await expect(validateUrl("https://169.254.1.1")).rejects.toThrow(SecurityError);
   });
 
+  it.each(["https://0.0.0.0", "https://0.1.2.3", "https://[::ffff:0.0.0.0]"])(
+    "rejects the this-network literal host %s",
+    async (raw) => {
+      await expect(validateUrl(raw)).rejects.toThrow(SecurityError);
+    },
+  );
+
+  it("rejects a hostname that resolves to 0.0.0.0", async () => {
+    const unspecifiedDns = async () => ({ address: "0.0.0.0" });
+    await expect(
+      validateUrl("https://rebind.example.com", { dnsLookup: unspecifiedDns }),
+    ).rejects.toThrow(SecurityError);
+  });
+
   it("rejects IPv6 loopback [::1]", async () => {
     await expect(validateUrl("https://[::1]")).rejects.toThrow(SecurityError);
   });
@@ -85,6 +99,24 @@ describe("validateUrl", () => {
       validateUrl("https://nonexistent.invalid", { dnsLookup: failDns }),
     ).rejects.toThrow(SecurityError);
   });
+
+  it.each(["https://192.168.1.1", "https://[::1]"])(
+    "rejects the private literal host %s even when the resolver reports a public address",
+    async (raw) => {
+      await expect(validateUrl(raw, { dnsLookup: publicDns })).rejects.toThrow(SecurityError);
+    },
+  );
+
+  it.each(["https://93.184.216.34", "https://[2606:4700:4700::1111]"])(
+    "accepts the public literal host %s when the resolver is unavailable",
+    async (raw) => {
+      const failDns = async () => {
+        throw new Error("ENOTFOUND");
+      };
+      await expect(validateUrl(raw, { dnsLookup: failDns })).resolves.toBeInstanceOf(URL);
+    },
+  );
+
   describe("IPv6 local ranges", () => {
     const resolvesTo = (address: string) => async () => ({ address });
 
