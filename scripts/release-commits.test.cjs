@@ -71,6 +71,34 @@ test('rejects rewritten, unavailable, and zero-base push history', async t => {
   }
 });
 
+test('pull requests are checked up to the 250 commits GitHub lists and refused above that', async () => {
+  const listCommits = () => {};
+  const pullRequest = count => {
+    const commits = Array.from({length:count}, (_,i) => commit(i === count - 1 ? 'Unclassified last commit' : 'fix: change'));
+    const github = {rest:{pulls:{listCommits}}, paginate: async () => commits.slice(0,250)};
+    const context = {eventName:'pull_request',repo:{owner:'owner',repo:'repo'},issue:{number:1},
+      payload:{pull_request:{commits:count}}};
+    return commitsForEvent(context, github);
+  };
+  assert.deepEqual(invalidCommits(await pullRequest(250)).map(c=>c.commit.message), ['Unclassified last commit']);
+  await assert.rejects(pullRequest(251), /supports up to 250 PR commits/);
+});
+
+for (const [description, bootstrap] of [
+  ['a moving reference', () => 'HEAD'],
+  ['an abbreviated commit', h => h.bootstrap.slice(0,12)],
+  ['an all-zero commit', () => '0'.repeat(40)],
+  ['missing', () => undefined],
+]) {
+  test(`refuses to check a push when the untagged bootstrap commit is ${description}`, async t => {
+    const h = history(t);
+    const after = h.add('Unclassified consumer change');
+    fs.writeFileSync(path.join(h.cwd,'release-please-config.json'),JSON.stringify({'bootstrap-sha':bootstrap(h)}));
+    await assert.rejects(commitsForEvent(h.push(h.bootstrap,after),{},h.cwd),
+      /real release tag or configured bootstrap commit is required/);
+  });
+}
+
 test('accumulated release history is not capped at 250 commits', async t => {
   const h = history(t);
   let before = h.bootstrap;
