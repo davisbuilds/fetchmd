@@ -110,6 +110,21 @@ describe("fetchHtml", () => {
     ).rejects.toThrow("limit");
   });
 
+  it("accepts a response of exactly 5 MiB by default", async () => {
+    const html = await fetchHtml(new URL("https://example.com"), {
+      fetch: mockFetch({ body: "x".repeat(5 * 1024 * 1024) }),
+    });
+    expect(html.length).toBe(5 * 1024 * 1024);
+  });
+
+  it("rejects a response one byte over 5 MiB by default", async () => {
+    await expect(
+      fetchHtml(new URL("https://example.com"), {
+        fetch: mockFetch({ body: "x".repeat(5 * 1024 * 1024 + 1) }),
+      }),
+    ).rejects.toThrow("Response exceeds 5242880 byte limit");
+  });
+
   it("handles 404 with clear message", async () => {
     await expect(
       fetchHtml(new URL("https://example.com"), {

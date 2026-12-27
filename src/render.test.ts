@@ -104,6 +104,35 @@ describe("renderHtml", () => {
     expect(warnings).toContainEqual(expect.stringContaining("timed out"));
   });
 
+  it("keeps partial content as short as one visible character on a timeout", async () => {
+    const timeoutErr = new Error("Navigation timeout of 30000 ms exceeded");
+    timeoutErr.name = "TimeoutError";
+    mockPage.goto.mockRejectedValue(timeoutErr);
+    mockPage.content.mockResolvedValue(" x\n");
+
+    const html = await renderHtml(new URL("https://example.com"), mockBrowser as never);
+
+    expect(html).toBe(" x\n");
+  });
+
+  it.each(["", " \n\t "])(
+    "fails instead of returning blank partial content %j on a timeout",
+    async (blank) => {
+      const timeoutErr = new Error("Navigation timeout of 30000 ms exceeded");
+      timeoutErr.name = "TimeoutError";
+      mockPage.goto.mockRejectedValue(timeoutErr);
+      mockPage.content.mockResolvedValue(blank);
+      const warnings: string[] = [];
+
+      await expect(
+        renderHtml(new URL("https://example.com"), mockBrowser as never, {
+          onWarn: (m) => warnings.push(m),
+        }),
+      ).rejects.toThrow(RenderError);
+      expect(warnings).toEqual([]);
+    },
+  );
+
   it("does not treat a non-timeout error as a timeout even if its message mentions 'timeout'", async () => {
     mockPage.goto.mockRejectedValue(new Error("net::ERR_CONNECTION_REFUSED (timeout)"));
     mockPage.content.mockResolvedValue("<html><body>partial</body></html>");
