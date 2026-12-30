@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/davisbuilds/fetchmd/compare/v0.1.2...v0.1.3) (2026-12-30)
+
+### Bug Fixes
+
+- Updated the Commander, jsdom and Turndown dependencies. No behavior changes are
+  intended. ([#88](https://github.com/davisbuilds/fetchmd/pull/88))
+
 ## [0.1.2](https://github.com/davisbuilds/fetchmd/compare/v0.1.1...v0.1.2) (2026-12-03)
 
 
