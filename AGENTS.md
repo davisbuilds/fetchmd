@@ -81,7 +81,9 @@ Policy, not facts; behavioral facts (limits, flags, boundaries) live in the docs
   context, leave the PR for the maintainer.
 - **History and releases.** Squash is disabled: merge commit by default, rebase
   only when the branch's commits are already clean. Every non-merge commit uses a
-  Conventional Commit subject (categories in `GIT_HISTORY_POLICY.md`). Merging the
+  Conventional Commit subject (categories in `GIT_HISTORY_POLICY.md`). For `feat`,
+  `fix`, `perf`, `revert` or breaking commits, write the PR's `## Release note`
+  section for users; it is published as the changelog entry. Merging the
   Release Please PR tags a GitHub Release; npm publication is a separate
   maintainer action. Leave both to the maintainer.
 - **Re-ground after compaction** in source, this file, the owning docs, and
