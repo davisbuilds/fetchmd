@@ -36,8 +36,9 @@ and review conversations are resolved.
 [Operations](docs/system/OPERATIONS.md) owns setup and `pnpm check`;
 [Git policy](docs/project/GIT_HISTORY_POLICY.md) owns retained Conventional Commits,
 merge strategy, and release categories. Mark incompatible behavior with `!` or a
-`BREAKING CHANGE:` footer and describe migration. Review generated consumer notes
-and the release PR body; npm publication remains a separate maintainer action.
+`BREAKING CHANGE:` footer and describe migration. For changes users will notice, fill in the PR's Release note section; it becomes the
+changelog entry. Review consumer notes and the release PR
+body; npm publication remains a separate maintainer action.
 
 Update the owning reference when its claims change and reconcile affected backlog
 entries. Roadmap tracks direction; Git and PRs hold routine delivery history.

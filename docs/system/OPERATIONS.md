@@ -87,6 +87,20 @@ point-in-time preflight, not a lock: a push between the check and Release Please
 API reads can advance main. Review the release PR and its CI before merging.
 Merge commits and rebase merges remain supported. No auto-merge is configured.
 
+Release notes come from the `## Release note` section of each merged pull request,
+not from commit subjects. After Release Please updates its PR, a job with read-only
+permissions builds the notes with `scripts/release_notes.py`. A second job, which runs
+no repository code, saves them to `CHANGELOG.md` and the release PR body. A change with
+no usable note is published as its commit subject and listed above the published notes
+for review.
+
+Every `main` push rebuilds the notes, so do not edit them in the release PR. Edit the
+source pull request's section and rerun the latest Release Please run. The `Release
+note` check on each PR requires a section that fits its commits. Try it locally with
+`python3 scripts/release_notes.py check --body-file FILE origin/main`. The script and
+its test, `python3 scripts/test_release_notes.py`, are shared unchanged with other
+repositories, so change every copy together.
+
 PR category checks cover their own commits. Main-push checks additionally enforce
 current-push ancestry and validate the complete unreleased window from the real
 `v<manifest version>` tag (annotated or lightweight) to the tested head. When that
